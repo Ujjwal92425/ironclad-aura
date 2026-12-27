@@ -1,6 +1,27 @@
-# The Knight — Modular 3D Assets & Interactive Simulation
+# Ironclad Aura — The Knight 3D Models & Interactive Simulation
 
-A procedural Blender 5.3+ 3D asset suite and upcoming interactive real-time simulation set in a golden-hour dark-fantasy medieval world. Every hero model is built modularly with clean real-world metric scale, procedural PBR shaders, baked 2K textures, and lightweight `.glb` exports ready to merge into a playable simulation.
+A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+** for an upcoming interactive golden-hour simulation. Every model lives inside its own folder under `models/` with a clean `final/` output folder containing the ready-to-use `.glb` files and rendered showcase images.
+
+---
+
+## Final Outputs Showcase
+
+### 01. Ancient Bloodied Longsword (`models/sword/final/`)
+
+| Hero 3/4 View | Hilt, Ruby & Leather Close-Up | Ancient Engraving Close-Up |
+| :---: | :---: | :---: |
+| ![Hero 3/4 View](models/sword/final/renders/02_hero_3q_view.png) | ![Hilt and Leather Close-Up](models/sword/final/renders/03_hilt_and_leather_closeup.png) | ![Ancient Engraving Close-Up](models/sword/final/renders/05_ancient_engraving_closeup.png) |
+
+| Front View (Full 1.052 m) | Blade & Blood Close-Up |
+| :---: | :---: |
+| ![Front View](models/sword/final/renders/01_front_view.png) | ![Blade and Blood Close-Up](models/sword/final/renders/04_blade_and_blood_closeup.png) |
+
+- **Ready-to-Use Exports:**
+  - Standard `.glb` (2K PBR WebP, MikkTSpace tangents): [`models/sword/final/knight_longsword.glb`](models/sword/final/knight_longsword.glb) (`1.67 MB`)
+  - Draco Web `.glb` (compressed for fast web loading): [`models/sword/final/knight_longsword_draco.glb`](models/sword/final/knight_longsword_draco.glb) (`1.07 MB`)
+- **Editable Blender Source:** [`models/sword/blend/sword_v05.blend`](models/sword/blend/sword_v05.blend)
+- **Specs:** `1.052 m` total length · `0.235 m` crossguard span · `11,286` triangles · `0 FAIL / 0 WARN` audit
+- **Key Features:** Acid-etched gothic Crusader Cross & fuller runes, chiseled dark-iron & bronze-patina hand guard, faceted ruby bezel, 4-layer cracked/oiled leather handle, realistic wet + dried blood stains (toggleable via `Blood_Intensity` in Blender).
 
 ---
 
@@ -8,46 +29,48 @@ A procedural Blender 5.3+ 3D asset suite and upcoming interactive real-time simu
 
 ```text
 .
-├── README.md                              # Project overview & asset status tracker
-├── CREDITS.md                             # Original asset credits & licensing
-├── references/                            # Concept art & orthographic turnaround sheets
-│   ├── knight/                            # Full knight armor, weapon, pose & rig sheets
-│   └── environment/                       # Golden-hour wildflower meadow & castle concept
-├── assets/                                # Self-contained modular 3D assets
-│   └── sword/                             # Asset 01 — Ancient Bloodied Longsword (v05)
-│       ├── PLAN.md                        # Art bible, exact dimensions & shot list
-│       ├── blend/                         # Latest .blend + archive/ build history (v01–v04)
-│       ├── scripts/                       # Reproducible bpy/bmesh build & bake pipeline
-│       ├── textures/                      # Baked 2K PBR maps (BaseColor, Normal, ORM, AO, Height)
-│       ├── exports/                       # Lightweight .glb & Draco-compressed .glb
-│       └── previews/                      # Cycles OptiX renders (v05/ + wip/ gate history)
-└── simulation/                            # Interactive real-time simulation (upcoming merge)
-    └── README.md                          # Runtime architecture & asset mount conventions
+├── README.md                                       # Overview, final output showcase & model tracker
+├── CREDITS.md                                      # Original asset credits & licensing
+├── references/                                     # Concept art & turnaround sheets
+│   ├── knight/                                     # Armor, weapon, pose & skeleton sheets
+│   └── environment/                                # Golden-hour meadow & castle concept art
+├── models/                                         # All 3D models (one self-contained folder per model)
+│   └── sword/                                      # Model 01 — Ancient Bloodied Longsword (v05)
+│       ├── PLAN.md                                 # Dimensions, palette, shots & triangle budget
+│       ├── final/                                  # Final outputs only (easy to grab & preview)
+│       │   ├── knight_longsword.glb                # Standard glTF 2.0 export (1.67 MB)
+│       │   ├── knight_longsword_draco.glb          # Draco-compressed glTF export (1.07 MB)
+│       │   └── renders/                            # Clear human-readable showcase PNGs
+│       │       ├── 01_front_view.png
+│       │       ├── 02_hero_3q_view.png
+│       │       ├── 03_hilt_and_leather_closeup.png
+│       │       ├── 04_blade_and_blood_closeup.png
+│       │       └── 05_ancient_engraving_closeup.png
+│       ├── blend/                                  # Latest editable .blend + archive/ (v01–v04)
+│       ├── scripts/                                # Reproducible Blender Python build pipeline
+│       ├── textures/                               # Baked 2K PBR maps + ancient etching masks
+│       └── previews/
+│           └── wip/                                # Earlier gate1–gate3 & v04 review history
+└── simulation/                                     # Upcoming interactive real-time simulation
+    └── README.md                                   # Runtime architecture & model mount points
 ```
 
 ---
 
-## Asset Pipeline Tracker
+## Models Tracker
 
-| # | Asset | Folder | Status | Triangles | Export Size (Draco `.glb`) |
+| # | Model | Folder | Status | Triangles | Final Output |
 |---|---|---|---|---|---|
-| 01 | **Ancient Bloodied Longsword** | `assets/sword/` | Complete (`v05`) | `11,286 tris` | `1.07 MB` (`1.67 MB` standard) |
-| 02 | **Waist Scabbard / Kite Shield** | `assets/shield/` | Planned | `4k–8k` target | TBD |
-| 03 | **Full Plate Knight + Armature** | `assets/knight/` | Planned | `35k–65k` target | TBD |
-| 04 | **Sunset Meadow, Eroded Terrain, Fractal Trees & Castle** | `assets/environment/` | Planned | LOD-tiered | TBD |
+| 01 | **Ancient Bloodied Longsword** | `models/sword/` | Complete (`v05`) | `11,286 tris` | [`models/sword/final/`](models/sword/final/) |
+| 02 | **Waist Scabbard / Kite Shield** | `models/shield/` | Planned | `4k–8k` target | TBD |
+| 03 | **Full Plate Knight + Rig** | `models/knight/` | Planned | `35k–65k` target | TBD |
+| 04 | **Sunset Meadow, Eroded Terrain, Fractal Trees & Castle** | `models/environment/` | Planned | LOD-tiered | TBD |
 | 05 | **Interactive Game Simulation** | `simulation/` | Planned | Merged runtime | WebGL2 / WebGPU |
 
 ---
 
-## Visual & Technical Pillars
+## Quick Start
 
-- **Asset Craft:** Procedural `bmesh` modeling, PBR materials, procedural textures baked to 2K PNG/WebP + packed ORM (`R=AO, G=Roughness, B=Metallic`), displacement/normal micro-relief, alpha masking for cloth/foliage, and clean MikkTSpace tangents.
-- **Lookdev & World:** Golden-hour physical HDRI sky, soft shadows, GTAO ambient occlusion, planar reflections, volumetric lighting, emissive + bloom glare, particle systems, aerial perspective, hydraulic-eroded terrain, fractal trees, flow maps, and wind animation.
-
----
-
-## Inspecting or Rebuilding Asset 01 (`assets/sword/`)
-
-1. Open `assets/sword/blend/sword_v05.blend` in **Blender 5.3+** (Cycles OptiX GPU recommended).
-2. View final showcase renders in `assets/sword/previews/v05/`.
-3. Load `assets/sword/exports/knight_longsword.glb` (or `knight_longsword_draco.glb`) in any glTF 2.0 viewer or Three.js / WebGPU scene.
+1. **Preview final renders:** Open `models/sword/final/renders/` (or view them directly above).
+2. **Use in a game/web engine:** Load `models/sword/final/knight_longsword_draco.glb` (or `knight_longsword.glb`) into Three.js, Godot, Unity, or Unreal.
+3. **Edit in Blender:** Open `models/sword/blend/sword_v05.blend` in **Blender 5.3+** (Cycles OptiX GPU recommended). All texture links use portable relative paths (`//../textures/`).
