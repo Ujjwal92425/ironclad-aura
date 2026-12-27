@@ -13,11 +13,11 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-# CHANGE: Resolve modular assets/sword/ paths dynamically (safe under both CLI and MCP exec)
+# CHANGE: Resolve modular models/sword/ paths dynamically (safe under both CLI and MCP exec)
 ASSET_DIR = (
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if "__file__" in globals()
-    else r"C:\Users\Ujjwal\Desktop\Test\The Knight\assets\sword"
+    else r"C:\Users\Ujjwal\Desktop\Test\The Knight\models\sword"
 )
 BLEND_DIR = os.path.join(ASSET_DIR, "blend", "archive")
 

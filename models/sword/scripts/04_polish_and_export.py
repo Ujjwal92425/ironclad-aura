@@ -21,16 +21,16 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-# CHANGE: Resolve modular assets/sword/ paths dynamically (safe under both CLI and MCP exec)
+# CHANGE: Resolve modular models/sword/ paths dynamically (safe under both CLI and MCP exec)
 ASSET_DIR = (
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if "__file__" in globals()
-    else r"C:\Users\Ujjwal\Desktop\Test\The Knight\assets\sword"
+    else r"C:\Users\Ujjwal\Desktop\Test\The Knight\models\sword"
 )
 TEX_DIR = os.path.join(ASSET_DIR, "textures")
-EXPORT_DIR = os.path.join(ASSET_DIR, "exports")
+EXPORT_DIR = os.path.join(ASSET_DIR, "final")
 BLEND_DIR = os.path.join(ASSET_DIR, "blend", "archive")
-FINAL_PREVIEW_DIR = os.path.join(ASSET_DIR, "previews", "wip", "final")
+FINAL_PREVIEW_DIR = os.path.join(ASSET_DIR, "final", "renders")
 os.makedirs(TEX_DIR, exist_ok=True)
 os.makedirs(EXPORT_DIR, exist_ok=True)
 os.makedirs(BLEND_DIR, exist_ok=True)

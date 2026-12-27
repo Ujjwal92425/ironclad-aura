@@ -19,11 +19,11 @@ import os
 import numpy as np
 import bpy
 
-# CHANGE: Resolve modular assets/sword/ paths dynamically (safe under both CLI and MCP exec)
+# CHANGE: Resolve modular models/sword/ paths dynamically (safe under both CLI and MCP exec)
 ASSET_DIR = (
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if "__file__" in globals()
-    else r"C:\Users\Ujjwal\Desktop\Test\The Knight\assets\sword"
+    else r"C:\Users\Ujjwal\Desktop\Test\The Knight\models\sword"
 )
 TEX_DIR = os.path.join(ASSET_DIR, "textures")
 BLEND_DIR = os.path.join(ASSET_DIR, "blend")

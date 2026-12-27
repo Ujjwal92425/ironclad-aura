@@ -62,6 +62,6 @@ A battle-forged medieval crusader longsword, scarred from combat and streaked wi
 ## 5. Export & Verification Deliverables
 - `blend/sword_v05.blend` (Final Ancient Relic Edition) + `blend/archive/sword_v01–v04.blend`
 - `textures/` — Baked `2048×2048` PBR maps (`sword_basecolor.png`, `sword_normal.png`, `sword_roughness.png`, `sword_metallic.png`, `sword_ao.png`, `sword_height.png`, `sword_orm.png`) + ancient etching masks
-- `exports/knight_longsword.glb` & `exports/knight_longsword_draco.glb` — Lightweight game-ready exports (`11,286 tris`, baked 2K WebP PBR + MikkTSpace tangents)
-- `previews/v05/` — High-resolution Cycles OptiX showcase renders (plus `previews/wip/` gate history)
+- `final/knight_longsword.glb` & `final/knight_longsword_draco.glb` — Lightweight game-ready exports (`11,286 tris`, baked 2K WebP PBR + MikkTSpace tangents)
+- `final/renders/` — Final high-resolution Cycles OptiX showcase renders with clear human-readable filenames (plus `previews/wip/` gate history)
 - `audit_scene.py` — **0 FAILs / 0 WARNs** verified
