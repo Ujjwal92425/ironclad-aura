@@ -1,6 +1,6 @@
 # Ironclad Aura — The Knight 3D Models & Interactive Simulation
 
-A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+** for an upcoming interactive golden-hour simulation. Every solo model is presented under a **Clean Neutral Studio Lightbox** for true-color PBR inspection and lives inside its own folder under `models/` with a clean `final/` output directory, alongside composed golden-hour scenes in `models/scenes/`.
+A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+** alongside a playable **Three.js** interactive golden-hour simulation. Every solo model is presented under a **Clean Neutral Studio Lightbox** for true-color PBR inspection and lives inside its own folder under `models/` with a clean `final/` output directory, alongside composed golden-hour scenes in `models/scenes/`.
 
 ---
 
@@ -81,6 +81,7 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 - **Editable Blender Source:** [`models/tree/blend/tree_v01.blend`](models/tree/blend/tree_v01.blend)
 - **Specs:** Recursive golden-angle branching skeleton · `0.29 m` lower-trunk radius shaped for L-shape seating · Front `-Y` root clearance · Looping 60-frame `Wind_A`/`Wind_B` canopy & leaf flutter morphs
 - **Highlights:** Torus-seamless procedural 2K bark maps (`bark_basecolor.png`, `bark_normal.png`, `bark_orm.png`) with mossy ridge crevices and vertex height displacement, 46-leaf procedural lobed oak cluster alpha sheet (`leaf_cluster.png`) with subtle backlit transmission glow, and flared surface roots positioned cleanly around the knight's resting spot.
+- **Web Game Sitting Tree (`simulation/assets/tree.glb`, `0.68 MB`):** For the playable web simulation (`simulation/`), the procedural oak above is replaced with a modified CC BY 4.0 old tree processed by [`models/tree/scripts/02_web_game_tree.py`](models/tree/scripts/02_web_game_tree.py) (1,501 merged leaf cards with dome normals, carved backrest seat, Draco + WebP). To re-run that script locally, place the third-party source `.glb` (`low_poly_big_old_tree_3d_model_free.glb`, ignored in git — see [`CREDITS.md`](CREDITS.md) for the Sketchfab link & attribution) in the project root.
 
 ---
 

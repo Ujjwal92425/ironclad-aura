@@ -1,6 +1,6 @@
 # Interactive Simulation (`simulation/`)
 
-Walk the knight around a walled flower meadow before the castle, and rest under the oak.
+Walk the knight around a walled flower meadow before the castle, and rest under the old tree.
 
 ## Run
 
