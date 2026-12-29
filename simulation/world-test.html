@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World test</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 8px; top: 8px; font: 12px monospace; color: #fff; text-shadow: 0 0 3px #000; white-space: pre; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">loading</div>
+<script type="module">
+// Drag to orbit, wheel to zoom. The capsule walks a circle so grass bending is visible.
+// ?view=spawn|back|left|right|sit|sitside|weapons|tree|top|trail|close   &look=azimuth,elevation (degrees, from the centre)
+// &walk=1 (knight follows the capsule)   &hud=0
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createWorld } from './js/world.js';
+import { createPushField } from './js/foliage.js';
+
+// self-check: plants near the player are pushed, stay down a moment, then spring back to rest
+{
+  const f = createPushField(), here = new THREE.Vector3(), away = new THREE.Vector3(12, 0, 12);
+  const energy = () => { let e = 0; for (let i = 0; i < 64 * 128 * 2; i++) e += Math.abs(f.data[i]); return e; };   // half away from `away`
+  for (let i = 0; i < 30; i++) f.update(1 / 60, here, 0);
+  const pressed = energy();
+  for (let i = 0; i < 60; i++) f.update(1 / 60, away, 0);
+  console.assert(pressed > 5 && energy() > pressed * 0.8, 'trail should linger', pressed, energy());
+  for (let i = 0; i < 600; i++) f.update(1 / 60, away, 0);
+  console.assert(energy() < 0.5, 'grass should recover', energy());
+}
+
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/'));
+
+const world = await createWorld({ THREE, scene, renderer, loader });
+
+const knight = (await loader.loadAsync('./assets/knight.glb'));
+knight.scene.name = 'Knight';
+knight.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
+knight.scene.rotation.y = Math.PI;
+scene.add(knight.scene);
+const mixer = new THREE.AnimationMixer(knight.scene);
+
+const capsule = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.3, 6, 16), new THREE.MeshStandardMaterial({ color: 0x8899aa, roughness: 0.6 }));
+capsule.castShadow = true;
+scene.add(capsule);
+
+const view = q.get('view') || 'spawn';
+const t = world.tree;
+const views = {
+  spawn: [[0, 2.1, 4.2], [0, 1.35, 0]],
+  close: [[1.2, 1.5, 2.2], [0, 0.95, 0]],
+  back: [[0, 2.3, -4.6], [0, 1.25, 0]],
+  left: [[4.6, 2.3, 0], [0, 1.25, 0]],
+  right: [[-4.6, 2.3, 0], [0, 1.25, 0]],
+  top: [[0, 9, 6], [0, 0, -1]],
+  trail: [[0, 6.5, 0.6], [0, 0, -1.5]],
+  sit: [[t.sitPosition.x + 3.3, 1.6, t.sitPosition.z + 1.9], [t.sitPosition.x - 0.3, 0.8, t.sitPosition.z]],
+  sitside: [[t.sitPosition.x + 0.2, 1.1, t.sitPosition.z + 3.4], [t.sitPosition.x - 0.1, 0.75, t.sitPosition.z]],
+  weapons: [[t.sitPosition.x + 3, 1.5, t.sitPosition.z - 0.2], [t.position.x + 0.8, 0.7, t.position.z + 0.2]],
+  tree: [[t.position.x + 12, 2.2, t.position.z + 7], [t.position.x, 2.6, t.position.z]],
+};
+let [p, look] = views[view];
+if (q.get('look')) {
+  const [az, el] = q.get('look').split(',').map((v) => THREE.MathUtils.degToRad(+v));
+  p = [0, 2, 0];
+  look = [Math.sin(az) * Math.cos(el) * 0.1, 2 + Math.sin(el) * 0.1, -Math.cos(az) * Math.cos(el) * 0.1];
+}
+camera.position.set(...p);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(...look);
+controls.update();
+
+const seated = ['sit', 'sitside', 'weapons'].includes(view);
+if (view === 'weapons') world.tree.setWeaponsLeaning(true);
+if (seated) {
+  world.tree.setWeaponsLeaning(true);
+  knight.scene.getObjectByName('Prop_Sword')?.removeFromParent();
+  knight.scene.getObjectByName('Prop_Shield')?.removeFromParent();
+  knight.scene.position.copy(t.sitPosition);
+  knight.scene.rotation.y = t.sitYaw;
+  const clip = THREE.AnimationClip.findByName(knight.animations, 'SitDown');
+  const action = mixer.clipAction(clip);
+  action.setLoop(THREE.LoopOnce); action.clampWhenFinished = true; action.play();
+  mixer.update(clip.duration);
+}
+
+const hud = document.getElementById('hud');
+if (q.get('hud') === '0') hud.remove();
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  world.resize(innerWidth, innerHeight);
+});
+
+const player = new THREE.Vector3();
+let last = performance.now(), elapsed = 0, frames = 0, acc = 0;
+window.stats = {};
+renderer.info.autoReset = false;
+renderer.setAnimationLoop((now) => {
+  const raw = (now - last) / 1000; last = now;
+  const dt = Math.min(Math.max(raw, 0), 0.05); elapsed += dt;
+  const a = elapsed * 0.55, R = 2.4;       // ~1.3 m/s
+  if (seated) player.copy(t.sitPosition);
+  else player.set(Math.sin(a) * R, 0, Math.cos(a) * R - 1.5);
+  capsule.position.set(player.x, 0.9, player.z);
+  capsule.visible = !seated && q.get('walk') !== '1';
+  if (q.get('walk') === '1' && !seated) {
+    knight.scene.position.copy(player);
+    knight.scene.rotation.y = a + Math.PI / 2;
+  }
+  world.update(dt, elapsed, player, seated ? 0 : 1.32);
+  renderer.info.reset();
+  world.render(camera);
+  frames++; acc += raw;
+  if (acc > 1) {
+    window.stats = { fps: frames / acc, calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+    if (hud.isConnected) hud.textContent = `${window.stats.fps.toFixed(0)} fps  ${window.stats.calls} calls  ${(window.stats.tris / 1e3).toFixed(0)}k tris`;
+    frames = 0; acc = 0;
+  }
+});
+window.dbg = { THREE, scene, camera, renderer, world };
+window.ready = true;
+</script>
+</body>
+</html>

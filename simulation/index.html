@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>The Knight — Evening Before the Castle</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #f6ead2; --gold: #d9a957; --panel: rgba(24, 16, 12, .62); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a120d; color: var(--ink);
+    font: 13px/1.45 Georgia, 'Times New Roman', serif; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; touch-action: none; }
+  .panel { background: var(--panel); border: 1px solid rgba(217, 169, 87, .35); border-radius: 10px;
+    backdrop-filter: blur(6px); }
+  button { font: inherit; color: var(--ink); cursor: pointer; background: var(--panel); border-radius: 8px;
+    border: 1px solid rgba(217, 169, 87, .4); padding: 7px 14px; touch-action: none; }
+  button:hover, button:focus-visible, button.on { border-color: var(--gold); background: rgba(120, 80, 34, .75); }
+  #corner { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  #help { padding: 10px 14px; }
+  #help dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 14px; }
+  #help dt { color: var(--gold); }
+  #help dd { margin: 0; }
+  #actions { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; gap: 8px;
+    flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96vw; }
+  #actions kbd { font: 11px/1 inherit; color: var(--gold); margin-left: 6px; }
+  #prompt { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); font-size: 16px; padding: 9px 22px; }
+  footer { position: fixed; bottom: 8px; width: 100%; text-align: center; font-size: 11px; letter-spacing: .12em;
+    opacity: .7; pointer-events: none; text-shadow: 0 1px 3px #000; }
+  #credit { font-size: 10px; letter-spacing: 0; }
+  #credit a { color: inherit; pointer-events: auto; }
+  #stick { position: fixed; left: 22px; bottom: 100px; width: 112px; height: 112px; border-radius: 50%;
+    touch-action: none; display: none; }
+  #stick i { position: absolute; left: 34px; top: 34px; width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(217, 169, 87, .75); pointer-events: none; }
+  @media (max-width: 640px) { #prompt { bottom: 146px; } #actions button { padding: 7px 11px; } }
+  @media (pointer: coarse) { #stick { display: block; bottom: 146px; } #actions kbd { display: none; }
+    #prompt { bottom: 272px; } }
+  .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; text-align: center; padding: 24px; background: #1a120d; }
+  #loading { transition: opacity .6s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading h1 { margin: 0; font-weight: normal; letter-spacing: .3em; color: var(--gold); }
+  #track { width: min(320px, 70vw); height: 3px; background: rgba(246, 234, 210, .15); }
+  #bar { width: 0; height: 100%; background: var(--gold); transition: width .3s; }
+  #error { background: rgba(26, 18, 13, .94); user-select: text; }
+  #error p { max-width: 560px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="corner">
+    <button id="help-toggle" type="button">Controls</button>
+    <div id="help" class="panel">
+      <dl>
+        <dt>W A S D / arrows</dt><dd>Walk</dd>
+        <dt>Shift</dt><dd>Run</dd>
+        <dt>Drag / wheel</dt><dd>Look around / zoom</dd>
+        <dt>E</dt><dd>Sit under the tree, stand</dd>
+        <dt>F / left click</dt><dd>Sword attack</dd>
+        <dt>Q / right click</dt><dd>Hold the shield up</dd>
+        <dt>H</dt><dd>Move the hands</dd>
+        <dt>R</dt><dd>Start over</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div id="stick" class="panel" aria-label="Move"><i></i></div>
+  <button id="prompt" type="button" hidden></button>
+  <nav id="actions" aria-label="Actions">
+    <button type="button" data-hold="run">Run<kbd>Shift</kbd></button>
+    <button type="button" data-action="sit">Sit / Stand<kbd>E</kbd></button>
+    <button type="button" data-action="attack">Attack<kbd>F</kbd></button>
+    <button type="button" data-hold="block">Block<kbd>Q</kbd></button>
+    <button type="button" data-action="hands">Hands<kbd>H</kbd></button>
+    <button type="button" data-action="reset">Reset<kbd>R</kbd></button>
+  </nav>
+  <footer>THE KNIGHT · AN EVENING BEFORE THE CASTLE
+    <div id="credit">Tree: <a href="https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c"
+      target="_blank" rel="noopener">'Low poly big old tree' by iGauravRajput</a>, CC BY 4.0</div></footer>
+
+  <div id="loading" class="overlay">
+    <h1>THE KNIGHT</h1>
+    <div id="track"><div id="bar"></div></div>
+    <div id="loading-text" role="status">Preparing the field…</div>
+  </div>
+  <div id="error" class="overlay" role="alert" hidden>
+    <p id="error-text"></p>
+    <p>Start the page with <b>simulation/start.bat</b> (not by opening the file directly) and check your internet connection, then reload.</p>
+    <button type="button" onclick="location.reload()">Reload</button>
+  </div>
+
+  <script>
+    function bootFailed(message) {
+      document.getElementById('loading').hidden = true;
+      document.getElementById('error').hidden = false;
+      document.getElementById('error-text').textContent = message;
+    }
+    if (location.protocol === 'file:') bootFailed('This page cannot run from a file on disk.');
+  </script>
+  <script type="module" src="./js/main.js" onerror="bootFailed('A script file could not be downloaded.')"></script>
+</body>
+</html>
