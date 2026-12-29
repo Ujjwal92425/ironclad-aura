@@ -1,8 +1,7 @@
 """Studio preview renders (1024 px) into <model>/final/renders, same shots as the originals.
 Run once per model: blender -b <model blend> --python render_previews.py
 """
-import ast
-import math
+import json
 import os
 import sys
 
@@ -60,28 +59,31 @@ def shield():
 
 
 def knight():
-    # borrow the original posing and weapon-mounting functions without running that script
-    path = os.path.join(MODELS, "knight", "scripts", "08_rig_controls_poses_and_export.py")
-    with open(path, encoding="utf-8") as fh:
-        tree = ast.parse(fh.read())
-    tree.body = [n for n in tree.body
-                 if isinstance(n, (ast.Import, ast.ImportFrom, ast.Assign, ast.FunctionDef))
-                 and not (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "result")]
-    old = {"__file__": path}
-    exec(compile(tree, path, "exec"), old)
-
     sc = bpy.context.scene
     arm = bpy.data.objects["Armature_Knight"]
-    cloth = [bpy.data.objects[n].data.shape_keys for n in ("SM_Knight_Cape", "SM_Knight_WaistCloth")]
+    cloth = {n: bpy.data.objects[n].data.shape_keys for n in ("SM_Knight_Cape", "SM_Knight_WaistCloth")}
+    props = [bpy.data.objects[n] for n in ("Prop_Sword", "Prop_Shield")]
 
-    def clear_animation():
-        for owner in [arm] + cloth:
+    def pose(clip=None, frame_no=1, armed=False):
+        """A frame of one of the v10 clips (None = rest A-pose), with or without sword and shield."""
+        for owner in [arm] + list(cloth.values()):
             owner.animation_data.action = None
             for track in owner.animation_data.nla_tracks:
                 track.mute = True
-        for keys in cloth:
+        for keys in cloth.values():
             for key in keys.key_blocks:
                 key.value = 0
+        for bone in arm.pose.bones:
+            bone.rotation_euler = (0, 0, 0)
+            bone.location = (0, 0, 0)
+        if clip:
+            for owner, name in [(arm, clip)] + [(k, f"{clip}__{n}") for n, k in cloth.items()]:
+                owner.animation_data.action = bpy.data.actions[name]
+                if not owner.animation_data.action_slot:
+                    owner.animation_data.action_slot = bpy.data.actions[name].slots[0]
+        for prop in props:
+            prop.hide_render = not armed
+        sc.frame_set(frame_no)
 
     cam = bpy.data.objects["Cam_UpperMacro"]
     target = bpy.data.objects["Target_Cam_UpperMacro"]
@@ -91,41 +93,28 @@ def knight():
         cam.location, target.location, cam.data.lens = Vector(loc), Vector(at), lens
         bpy.context.view_layer.update()
 
-    clear_animation()
-    old["apply_named_pose"](arm, "02_apose")
+    pose()
     for filename, loc, at, lens in (
             ("knight_01_front.png", (0.00, -3.35, 1.02), (0, 0, 0.90), 54),
             ("knight_02_hero34.png", (-1.15, -3.22, 1.04), (0, 0, 0.90), 54),
             ("knight_03_side.png", (-3.30, 0.10, 1.02), (0, 0.06, 0.90), 54),
             ("knight_04_back.png", (0.85, 3.25, 1.06), (0, 0.06, 0.90), 54),
-            ("knight_05_chest_helmet_macro.png", (-0.46, -1.06, 1.46), (0, -0.02, 1.38), 72)):
+            ("knight_05_chest_helmet_macro.png", (-0.46, -1.06, 1.46), (0, -0.02, 1.47), 72)):
         frame(loc, at, lens)
         shot("knight", filename)
 
-    old["apply_named_pose"](arm, "08_sword_attack_weapons")
-    for side in "LR":  # v09 fingers curl about X (the old pose used the previous bone axes)
-        for i, finger in enumerate(("thumb", "index", "middle", "ring", "pinky")):
-            for joint, deg in ((1, 30 if i == 0 else 70), (2, 40 if i == 0 else 85)):
-                bone = arm.pose.bones[f"{finger}_{joint:02d}_{side}"]
-                bone.rotation_mode = "XYZ"
-                bone.rotation_euler = (math.radians(deg), 0, 0)
-    bpy.context.view_layer.update()
-    weapons = old["mount_temp_weapons"]()
-    frame((-1.35, -3.15, 1.14), (0, -0.04, 0.96), 50)
+    pose("Attack", 18, armed=True)
+    frame((-1.35, -3.15, 1.14), (0, -0.10, 0.96), 50)
     shot("knight", "knight_06_combat_weapons.png")
-    old["cleanup_temp_weapons"](weapons)
 
-    # the new sitting clip with its cloth, leaning on the real tree
-    old["reset_armature_pose"](arm)
-    arm.animation_data.action = bpy.data.actions["Sit_L_Tree"]
-    for n, keys in zip(("SM_Knight_Cape", "SM_Knight_WaistCloth"), cloth):
-        keys.animation_data.action = bpy.data.actions[f"Sit_L_Tree__{n}"]
+    pose("SitIdle")
+    with open(os.path.join(MODELS, "..", "simulation", "assets", "knight.json")) as fh:
+        back = json.load(fh)["sitBackDistance"]
     with bpy.data.libraries.load(os.path.join(MODELS, "tree", "blend", "tree_v01.blend")) as (src, dst):
         dst.objects = [n for n in src.objects if n.startswith("SM_Tree")]
     for o in dst.objects:
         sc.collection.objects.link(o)
-        o.location = (0, 0.514, 0)  # trunk position from final/sit_setup.json
-    sc.frame_set(135)
+        o.location = (0, back + 0.29, 0)  # bark just behind him (oak trunk radius 0.29 m)
     frame((-2.25, -1.95, 0.78), (0, -0.18, 0.48), 52)
     shot("knight", "knight_07_lshape_sit.png")
 
@@ -163,4 +152,4 @@ def tree():
 
 unbind_markers()
 fx.gpu(48)
-{"sword_v07": sword, "shield_v06": shield, "knight_v09": knight, "tree_v01": tree}[NAME]()
+{"sword_v07": sword, "shield_v06": shield, "knight_v10": knight, "tree_v01": tree}[NAME]()
