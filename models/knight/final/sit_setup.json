@@ -1,0 +1,12 @@
+{
+ "trunk_y": 0.5137368154525757,
+ "trunk_radius": 0.3,
+ "root_drop": -0.7095555663108826,
+ "fps": 30,
+ "sit_end_frame": 75,
+ "clips": [
+  "Sit_L_Tree",
+  "Hands",
+  "Wind"
+ ]
+}
