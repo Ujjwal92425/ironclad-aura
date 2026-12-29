@@ -13,3 +13,10 @@
 - **Lighting / Environment:** Blender 5.3.1 Clean Neutral Studio Lightbox.
 - **Third-Party Downloads:** None.
 - **License:** Original project work — unrestricted for commercial/personal game, web, and film use.
+
+## Model 03: Rigged Royal Gothic Medieval Knight (`models/knight/`)
+- **Geometry & Rig (`Armature_Knight`, `SM_Knight_*` — 32 modular meshes, 87 bones):** 100% original procedural `bmesh` armor, anatomical underbody, cloth, cape & IK/FK humanoid rig authored in Blender 5.3.1 (`models/knight/scripts/01_skeleton_and_underbody.py` – `08_rig_controls_poses_and_export.py`).
+- **Materials & Textures (`models/knight/textures/`):** 100% original vectorized NumPy SDF repoussé engraving, heraldic Fleur-de-lis & 4 dedicated 2K PBR texture sets (31 PNG maps covering weathered engraved battle steel w/ controlled chest blood, 4-in-1 interlocking chainmail rings, pebbled saddle leather, woven crimson wool cape & distressed ivory linen).
+- **Lighting / Environment:** Blender 5.3.1 Clean Neutral Studio Lightbox.
+- **Third-Party Downloads:** None.
+- **License:** Original project work — unrestricted for commercial/personal game, web, and film use.

@@ -44,6 +44,26 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 
 ---
 
+### 03. Rigged Royal Gothic Medieval Knight (`models/knight/final/`)
+
+| Combat Stance (w/ Model 01 Sword & Model 02 Shield) | Hero 3/4 Turnaround (1.80 m) | Chestplate 2K Engraving, Blood & 4-in-1 Chainmail Macro |
+| :---: | :---: | :---: |
+| ![Knight Combat Stance with Sword and Shield](models/knight/final/renders/knight_06_combat_weapons.png) | ![Knight Hero 3/4 View](models/knight/final/renders/knight_02_hero34.png) | ![Knight Chest and Chainmail Macro](models/knight/final/renders/knight_05_chest_helmet_macro.png) |
+
+| L-Shape Tree-Rest Sitting Pose | Front Turnaround | Side Profile | Rear View (Crimson Wool Cape) |
+| :---: | :---: | :---: | :---: |
+| ![Knight L-Shape Sitting Pose](models/knight/final/renders/knight_07_lshape_sit.png) | ![Knight Front View](models/knight/final/renders/knight_01_front.png) | ![Knight Side Profile](models/knight/final/renders/knight_03_side.png) | ![Knight Rear Cape View](models/knight/final/renders/knight_04_back.png) |
+
+- **Ready-to-Use Exports:**
+  - Rigged Game Engine `.fbx` (73 non-Mixamo deform bones, modular meshes + 4 attachment sockets): [`models/knight/final/medieval_knight.fbx`](models/knight/final/medieval_knight.fbx) (`5.70 MB`)
+  - Real-Time Web `.glb` (rigged glTF 2.0 w/ live skins & embedded 2K PBR): [`models/knight/final/medieval_knight.glb`](models/knight/final/medieval_knight.glb) (`13.71 MB`)
+  - Draco Web `.glb` (compressed lightweight web preview): [`models/knight/final/medieval_knight_draco.glb`](models/knight/final/medieval_knight_draco.glb) (`8.43 MB`)
+- **Editable Blender Source:** [`models/knight/blend/knight_v08.blend`](models/knight/blend/knight_v08.blend) · **8-Phase Build Tracker:** [`models/knight/PROGRESS.md`](models/knight/PROGRESS.md)
+- **Specs:** `1.80 m` height · `110,054` triangles · **32 independently selectable modular meshes** across 9 collections (`Character_Body`, `Character_Armor`, `Character_Helmet`, `Character_Chainmail`, `Character_Cloth`, `Character_Cape`, `Character_Armature`, `Character_Controls`, `Character_Attachments`) · **87 bones** (`73` deform + `14` `CTRL_*` IK/FK controls w/ custom widgets) · `0 FAIL / 0 WARN` audit
+- **Highlights:** Closed gothic armet helmet with `-52°..0°` upward-pivoting visor, two-tier engraved baroque cuirass with overlapping V-cusp plackart & halo-free diagonal chest blood, circular sunburst-rosette pauldrons, 5-finger articulated armored gauntlets (30 finger bones), fluted hip tassets, beveled leather belts & chamfered gothic buckle, torn ivory Gothic Fleur-de-lis banners & crimson skirt, heavy blood-red woven wool cape with live Blender Cloth simulation (`Pin_Shoulders` + collision proxy) AND 12 real-time deform bones, 4 dedicated 2K PBR texture sets (31 maps incl. true 4-in-1 interlocking chainmail), and 9 stress-tested poses (including L-shape tree-rest sitting & live Model 01 Sword + Model 02 Shield socket integration).
+
+---
+
 ## Repository Structure
 
 ```text
@@ -62,13 +82,21 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 │   │   ├── scripts/                                # 01–06 reproducible Blender Python pipeline
 │   │   ├── textures/                               # Baked 2K PBR maps + gothic etching masks
 │   │   └── previews/wip/                           # Gate review history
-│   └── shield/                                     # Model 02 — Rajput Royal Kite Shield (v05)
+│   ├── shield/                                     # Model 02 — Rajput Royal Kite Shield (v05)
+│   │   ├── PLAN.md
+│   │   ├── final/                                  # knight_kite_shield*.glb + neutral studio renders/
+│   │   ├── blend/                                  # shield_v05.blend + archive/ (v01–v04)
+│   │   ├── scripts/                                # 01–05 reproducible Blender Python pipeline
+│   │   ├── textures/                               # Baked 2K PBR maps + Rajput/chevron masks
+│   │   └── previews/wip/                           # Gate review history
+│   └── knight/                                     # Model 03 — Rigged Royal Gothic Medieval Knight (v08)
 │       ├── PLAN.md
-│       ├── final/                                  # knight_kite_shield*.glb + neutral studio renders/
-│       ├── blend/                                  # shield_v05.blend + archive/ (v01–v04)
-│       ├── scripts/                                # 01–05 reproducible Blender Python pipeline
-│       ├── textures/                               # Baked 2K PBR maps + Rajput/chevron masks
-│       └── previews/wip/                           # Gate review history
+│       ├── PROGRESS.md                             # 8-phase modular build timeline & verification log
+│       ├── final/                                  # medieval_knight.fbx / .glb / _draco.glb + 7 studio renders/
+│       ├── blend/                                  # knight_v08.blend + archive/ (v01–v07)
+│       ├── scripts/                                # 01–08 reproducible Blender Python pipeline + ornament_maps.py
+│       ├── textures/                               # 4 dedicated 2K PBR sets (31 maps: steel, chainmail, leather, fabric)
+│       └── previews/wip/                           # Phase 1–8 review renders & 9-pose deformation tests
 └── simulation/                                     # Upcoming interactive real-time simulation
     └── README.md                                   # Runtime architecture & model mount points
 ```
@@ -81,7 +109,7 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 |---|---|---|---|---|---|
 | 01 | **Ancient Bloodied Longsword** | `models/sword/` | Complete (`v06`) | `11,286 tris` | [`models/sword/final/`](models/sword/final/) |
 | 02 | **Rajput-Infused Royal Kite Shield** | `models/shield/` | Complete (`v05`) | `13,484 tris` | [`models/shield/final/`](models/shield/final/) |
-| 03 | **Full Plate Knight + Rig** | `models/knight/` | Planned | `35k–65k` target | TBD |
+| 03 | **Rigged Royal Gothic Medieval Knight** | `models/knight/` | Complete (`v08`) | `110,054 tris` | [`models/knight/final/`](models/knight/final/) |
 | 04 | **Sunset Meadow, Eroded Terrain, Fractal Trees & Castle** | `models/environment/` | Planned | LOD-tiered | TBD |
 | 05 | **Interactive Game Simulation** | `simulation/` | Planned | Merged runtime | WebGL2 / WebGPU |
 
