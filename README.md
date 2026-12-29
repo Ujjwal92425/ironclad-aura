@@ -46,22 +46,22 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 
 ### 03. Rigged Royal Gothic Medieval Knight (`models/knight/final/`)
 
-| Combat Stance (w/ Model 01 Sword & Model 02 Shield) | Hero 3/4 Turnaround (1.80 m) | Chestplate 2K Engraving, Blood & 4-in-1 Chainmail Macro |
+| Combat Attack Stance (w/ Mounted Sword & Shield) | Hero 3/4 Turnaround (1.80 m) | Human Neck, Arming Collar & Engraved Cuirass Macro |
 | :---: | :---: | :---: |
-| ![Knight Combat Stance with Sword and Shield](models/knight/final/renders/knight_06_combat_weapons.png) | ![Knight Hero 3/4 View](models/knight/final/renders/knight_02_hero34.png) | ![Knight Chest and Chainmail Macro](models/knight/final/renders/knight_05_chest_helmet_macro.png) |
+| ![Knight Combat Stance with Sword and Shield](models/knight/final/renders/knight_06_combat_weapons.png) | ![Knight Hero 3/4 View](models/knight/final/renders/knight_02_hero34.png) | ![Knight Chest and Neck Macro](models/knight/final/renders/knight_05_chest_helmet_macro.png) |
 
 | L-Shape Oak-Tree Resting Pose | Front Turnaround | Side Profile | Rear View (Torn Crimson Wool Cape) |
 | :---: | :---: | :---: | :---: |
 | ![Knight L-Shape Sitting Pose](models/knight/final/renders/knight_07_lshape_sit.png) | ![Knight Front View](models/knight/final/renders/knight_01_front.png) | ![Knight Side Profile](models/knight/final/renders/knight_03_side.png) | ![Knight Rear Cape View](models/knight/final/renders/knight_04_back.png) |
 
 - **Ready-to-Use Exports:**
-  - Rigged Game Engine `.fbx` (75 non-Mixamo deform bones, modular meshes, 4 attachment sockets + 3 baked NLA clips, relative textures): [`models/knight/final/medieval_knight.fbx`](models/knight/final/medieval_knight.fbx) (`7.86 MB`)
-  - Real-Time Web `.glb` (rigged glTF 2.0 w/ live skins, PBD cloth morph targets, 3 NLA animation clips & embedded 2K PBR): [`models/knight/final/medieval_knight.glb`](models/knight/final/medieval_knight.glb) (`18.34 MB`)
-  - Draco Web `.glb` (compressed lightweight web preview): [`models/knight/final/medieval_knight_draco.glb`](models/knight/final/medieval_knight_draco.glb) (`13.00 MB`)
-  - Seating & Clip Config: [`models/knight/final/sit_setup.json`](models/knight/final/sit_setup.json)
-- **Editable Blender Source:** [`models/knight/blend/knight_v09.blend`](models/knight/blend/knight_v09.blend) · **8-Phase Build Tracker:** [`models/knight/PROGRESS.md`](models/knight/PROGRESS.md)
-- **Specs:** `1.80 m` height · `110,054` triangles · **32 independently selectable modular meshes** across 9 collections (`Character_Body`, `Character_Armor`, `Character_Helmet`, `Character_Chainmail`, `Character_Cloth`, `Character_Cape`, `Character_Armature`, `Character_Controls`, `Character_Attachments`) · **89 bones** (`75` deform incl. `forearm_twist_L/R` + `14` `CTRL_*` IK/FK controls)
-- **Highlights:** Closed gothic armet helmet with `-52°..0°` upward-pivoting visor, darker forged-steel two-tier engraved baroque cuirass with 3D directional chest blood, circular sunburst-rosette pauldrons, 5-finger articulated gauntlets with palm-aligned curl axes, anatomical rotation limits, DIP tendon coupling (`v*0.67`), forearm twist bones & glove-leather underbody sleeves, fluted hip tassets, beveled leather belts, blood-splattered ivory Gothic Fleur-de-lis banner, battle-torn alpha-masked crimson cape & skirt (connected-component cleaned, zero floating scraps), and **3 production NLA animation clips** (`Sit_L_Tree`, `Hands`, `Wind`) with Position-Based Dynamics (PBD) cloth drape & looping wind morph targets.
+  - Rigged Game Engine `.fbx` (75 non-Mixamo deform bones, modular meshes, mounted weapons + 9 baked NLA clips, relative textures): [`models/knight/final/medieval_knight.fbx`](models/knight/final/medieval_knight.fbx) (`12.31 MB`)
+  - Real-Time Web `.glb` (rigged glTF 2.0 w/ live skins, PBD cloth morphs, 9 game animation clips & embedded 2K PBR): [`models/knight/final/medieval_knight.glb`](models/knight/final/medieval_knight.glb) (`24.79 MB`)
+  - Draco Web `.glb` (full 2K compressed preview): [`models/knight/final/medieval_knight_draco.glb`](models/knight/final/medieval_knight_draco.glb) (`18.51 MB`)
+  - Web Game Runtime `.glb` (Draco + 1024 px WebP, `Prop_Sword` & `Prop_Shield` mounted in hands): [`simulation/assets/knight.glb`](simulation/assets/knight.glb) (`7.42 MB`) · [`simulation/assets/knight.json`](simulation/assets/knight.json)
+- **Editable Blender Source:** [`models/knight/blend/knight_v10.blend`](models/knight/blend/knight_v10.blend) · **8-Phase Build Tracker:** [`models/knight/PROGRESS.md`](models/knight/PROGRESS.md)
+- **Specs:** `1.80 m` height · **32+ modular meshes** incl. `Prop_Sword` & `Prop_Shield` across 10 collections · **89 bones** (`75` deform incl. `forearm_twist_L/R` + `14` `CTRL_*` IK/FK controls) · **9 in-place game clips** (`Idle`, `Walk`, `Run`, `SitDown`, `SitIdle`, `StandUp`, `Attack`, `Block`, `Hands`)
+- **Highlights:** Anatomically sculpted human neck & jaw (baked 2K skin albedo/normal/ORM with pores & stubble) + low leather & linen arming collar separating helmet and cuirass, darker forged-steel two-tier engraved baroque cuirass with 3D directional chest blood, 5-finger articulated gauntlets solved around sword & shield grips (forearm twist + anatomical limits + DIP tendon coupling), battle-torn alpha-masked crimson cape & skirt (zero floating scraps), and zero foot-sliding IK human gait (`1.4 m/s` walk, `4.0 m/s` run) with staged sit-down/stand-up & weapon handoff timing.
 
 ---
 
@@ -96,12 +96,26 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 
 ---
 
+### 06. Playable Interactive 3D Web Simulation (`simulation/`)
+
+A zero-build, 60 fps **Three.js** web experience where you control the knight across a walled sunset flower meadow before the castle and rest beneath the old tree.
+
+- **Launch:** Double-click [`simulation/start.bat`](simulation/start.bat), or run `python -m http.server 8000 --bind 127.0.0.1` from the project root and open `http://127.0.0.1:8000/simulation/`.
+- **Controls:** `WASD` / arrows (camera-relative walk), `Shift` (run), mouse drag / wheel (orbit & zoom with wall & trunk avoidance), `E` (sit under the tree / stand up — sword & shield automatically lean against the trunk and return on stand-up), `F` / left-click (sword attack), hold `Q` / right-click (shield block), `H` (hand articulation), `R` (reset), plus full touch-stick & on-screen button support.
+- **Tech Highlights:**
+  - **Interactive Foliage Push Field (`simulation/js/foliage.js`):** Chunked `InstancedMesh` grass & 3 wildflower species (`cosmos`, `daisy`, `spike`) driven by gusting wind shaders + a `128×128` spring-loaded Float `DataTexture` push field that bends plants underfoot and leaves a recovering trail.
+  - **Optimized Game Tree (`simulation/js/tree.js`, [`simulation/assets/tree.glb`](simulation/assets/tree.glb) `0.68 MB`):** Processed via [`models/tree/scripts/02_web_game_tree.py`](models/tree/scripts/02_web_game_tree.py) (1,501 leaf cards merged with dome normals, carved backrest seat, Draco + WebP), runtime leaf-sway vertex & shadow shader, and raycasted bark/root leaning weapon placement (CC BY 4.0 attribution in [`CREDITS.md`](CREDITS.md)).
+  - **Lighting & Post-Processing (`simulation/js/world.js`):** 360° sunset castle surround (`backdrop_wall.jpg`) with inverse-ACES shader, PMREM armor reflections + camera-following fill light, texel-snapped `2048` PCFSoft shadows, GPU pollen & falling petal/leaf particles, and HalfFloat MSAA `EffectComposer` + `UnrealBloomPass`.
+- **Docs & Test Harness:** [`simulation/README.md`](simulation/README.md) · [`simulation/CONTRACT.md`](simulation/CONTRACT.md) · [`simulation/world-test.html`](simulation/world-test.html)
+
+---
+
 ## Repository Structure
 
 ```text
 .
 ├── README.md                                       # Overview, final output showcase & model tracker
-├── CREDITS.md                                      # Original asset credits & licensing
+├── CREDITS.md                                      # Original & CC BY 4.0 third-party asset credits
 ├── references/                                     # Concept art & turnaround sheets
 │   ├── knight/                                     # Armor, weapon, pose & skeleton sheets
 │   ├── shield/                                     # Royal kite shield & medieval engraving references
@@ -122,26 +136,32 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 │   │   ├── scripts/                                # 01–06 reproducible Blender Python pipeline
 │   │   ├── textures/                               # Baked 2K PBR maps + Rajput/chevron masks
 │   │   └── previews/wip/                           # Gate review history (incl. v06)
-│   ├── knight/                                     # Model 03 — Rigged Royal Gothic Medieval Knight (v09)
+│   ├── knight/                                     # Model 03 — Rigged Royal Gothic Medieval Knight (v10)
 │   │   ├── PLAN.md
 │   │   ├── PROGRESS.md                             # 8-phase modular build timeline & verification log
 │   │   ├── final/                                  # medieval_knight.fbx / .glb / _draco.glb, sit_setup.json + 7 renders/
-│   │   ├── blend/                                  # knight_v09.blend, knight_v08.blend + archive/ (v01–v07)
-│   │   ├── scripts/                                # 01–10 reproducible Blender Python pipeline + ornament_maps.py
-│   │   ├── textures/                               # 4 dedicated 2K PBR sets + torn cape/skirt & bloodied tabard maps
+│   │   ├── blend/                                  # knight_v10.blend, knight_v09.blend, knight_v08.blend + archive/
+│   │   ├── scripts/                                # 01–11 reproducible Blender Python pipeline + ornament_maps.py
+│   │   ├── textures/                               # 2K PBR armor/cloth sets + sculpted human skin & arming collar maps
 │   │   └── previews/wip/                           # Phase 1–9 review renders, fist/hands & L-shape sit checks
-│   ├── tree/                                       # Model 04 — Fractal Oak Tree (v01)
+│   ├── tree/                                       # Model 04 — Fractal Oak Tree & Web Game Tree Pipeline
 │   │   ├── final/                                  # oak_tree*.glb + 5 neutral studio renders/
 │   │   ├── blend/                                  # tree_v01.blend
-│   │   ├── scripts/                                # 01_fractal_tree.py procedural generator
+│   │   ├── scripts/                                # 01_fractal_tree.py & 02_web_game_tree.py
 │   │   └── textures/                               # Seamless 2K bark PBR maps + oak leaf cluster alpha sheet
 │   └── scenes/                                     # Composed Golden-Hour Scenes
 │       ├── sit_under_tree.blend                    # Knight resting under the oak in eroded wildflower meadow
 │       ├── scripts/                                # sit_under_tree.py procedural scene assembler
 │       ├── textures/                               # Compressed 16-bit DWAA golden_sky.exr HDRI
 │       └── renders/                                # sit_hero.png & sit_wide.png (1600×900 Cycles renders)
-└── simulation/                                     # Upcoming interactive real-time simulation
-    └── README.md                                   # Runtime architecture & model mount points
+└── simulation/                                     # Playable Three.js Interactive Web Simulation
+    ├── index.html                                  # Main game page, HUD & controls
+    ├── world-test.html                             # World camera/foliage/seating diagnostic harness
+    ├── start.bat                                   # One-click local HTTP server launcher
+    ├── README.md                                   # Controls & layout guide
+    ├── CONTRACT.md                                 # Runtime & animation clip specification
+    ├── js/                                         # main.js, character.js, world.js, foliage.js, tree.js, hud.js
+    └── assets/                                     # knight.glb, knight.json, tree.glb, backdrop_wall.jpg
 ```
 
 ---
@@ -152,15 +172,16 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 |---|---|---|---|---|---|
 | 01 | **Ancient Bloodied Longsword** | `models/sword/` | Complete (`v07`) | `11,286 tris` · 3D dried blood + fuller wear | [`models/sword/final/`](models/sword/final/) |
 | 02 | **Rajput-Infused Royal Kite Shield** | `models/shield/` | Complete (`v06`) | Oak plank back + curved straps + 3D blood | [`models/shield/final/`](models/shield/final/) |
-| 03 | **Rigged Royal Gothic Medieval Knight** | `models/knight/` | Complete (`v09`) | `110,054 tris` · 89 bones · PBD cloth morphs · 3 NLA clips | [`models/knight/final/`](models/knight/final/) |
-| 04 | **Fractal Oak Tree** | `models/tree/` | Complete (`v01`) | Recursive canopy · 2K displaced bark · Wind morphs | [`models/tree/final/`](models/tree/final/) |
+| 03 | **Rigged Royal Gothic Medieval Knight** | `models/knight/` | Complete (`v10`) | 89 bones · Human neck · Mounted weapons · 9 IK clips | [`models/knight/final/`](models/knight/final/) |
+| 04 | **Fractal Oak Tree & Web Tree** | `models/tree/` | Complete (`v01`/`02`) | Procedural oak (`oak_tree*.glb`) + `0.68 MB` web game tree | [`models/tree/final/`](models/tree/final/) |
 | 05 | **Golden-Hour Resting Scene** | `models/scenes/` | Complete | Eroded terrain · GeoNodes meadow · Volumetrics · HDRI | [`models/scenes/renders/`](models/scenes/renders/) |
-| 06 | **Interactive Game Simulation** | `simulation/` | Planned | Merged WebGL2 / WebGPU runtime | TBD |
+| 06 | **Interactive Web Simulation** | `simulation/` | Complete | Three.js · Push-field flowers · 9 clips · Weapon handoff | [`simulation/index.html`](simulation/index.html) |
 
 ---
 
 ## Quick Start
 
-1. **Preview final renders:** Browse the renders above or open `models/<name>/final/renders/` and `models/scenes/renders/`.
-2. **Use in a game/web engine:** Load `models/<name>/final/*_draco.glb` (or standard `.glb` / `.fbx`) into Three.js, Godot, Unity, or Unreal.
-3. **Edit in Blender:** Open the latest `.blend` inside `models/<name>/blend/` or `models/scenes/sit_under_tree.blend` in **Blender 5.3+** (Cycles OptiX GPU recommended). All texture links use portable relative paths (`//../textures/`).
+1. **Play the interactive web simulation:** Double-click [`simulation/start.bat`](simulation/start.bat) (or run `python -m http.server 8000 --bind 127.0.0.1` from the project root and visit `http://127.0.0.1:8000/simulation/`).
+2. **Preview final renders:** Browse the renders above or open `models/<name>/final/renders/` and `models/scenes/renders/`.
+3. **Use in a game/web engine:** Load `models/<name>/final/*_draco.glb` (or `simulation/assets/knight.glb`, standard `.glb` / `.fbx`) into Three.js, Godot, Unity, or Unreal.
+4. **Edit in Blender:** Open the latest `.blend` inside `models/<name>/blend/` or `models/scenes/sit_under_tree.blend` in **Blender 5.3+** (Cycles OptiX GPU recommended). All texture links use portable relative paths (`//../textures/`).
