@@ -42,3 +42,6 @@ Desktop.ini
 
 # Local copies of work files, kept out of git
 _archive/
+
+# Large third-party source tree .glb kept local-only (optimized simulation/assets/tree.glb is tracked)
+low_poly_big_old_tree_3d_model_free.glb

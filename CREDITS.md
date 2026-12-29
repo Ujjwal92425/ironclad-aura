@@ -30,6 +30,11 @@
 - **Third-Party Downloads:** None.
 - **License:** Original project work — unrestricted for commercial/personal game, web, and film use.
 
+## Web Game Tree (`simulation/assets/tree.glb`)
+- **Model:** "Low poly big old tree 3d model free" by **iGauravRajput**, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c
+- **Modified for this project** by `models/tree/scripts/02_web_game_tree.py`: 1501 leaf cards merged into one mesh with new canopy normals, rescaled, one side of the trunk and roots reshaped into a seat, textures resized and converted to WebP, roughness map removed, Draco-compressed. Leaf sway is added at runtime by `simulation/js/tree.js`.
+- **License:** Third party, CC BY 4.0. Keep this attribution wherever the tree is redistributed.
+
 ## Scene 01: Golden-Hour Knight Resting Under the Oak (`models/scenes/`)
 - **Scene Assembly, Terrain & Sky (`sit_under_tree.blend`):** 100% original procedural hydraulic-erosion terrain, Geometry Nodes chamomile & grass meadow, particle emitters, volumetric haze & 16-bit `DWAA` procedural golden-hour HDRI sky (`models/scenes/scripts/sit_under_tree.py`, `models/scenes/textures/golden_sky.exr`).
 - **Third-Party Downloads:** None.
