@@ -39,3 +39,6 @@ build/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local copies of work files, kept out of git
+_archive/
