@@ -1,6 +1,10 @@
 # Ironclad Aura — The Knight 3D Models & Interactive Simulation
 
-A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+** alongside a playable **Three.js** interactive golden-hour simulation. Every solo model is presented under a **Clean Neutral Studio Lightbox** for true-color PBR inspection and lives inside its own folder under `models/` with a clean `final/` output directory, alongside composed golden-hour scenes in `models/scenes/`.
+![The knight at the edge of the canal town](simulation/previews/town-entrance.jpg)
+
+**[▶ Play it in the browser](https://ujjwal92425.github.io/ironclad-aura/simulation/)**
+
+A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+** alongside a playable **Three.js** simulation: walk the knight through a living medieval canal town. Every solo model is presented under a **Clean Neutral Studio Lightbox** for true-color PBR inspection and lives inside its own folder under `models/` with a clean `final/` output directory, alongside composed golden-hour scenes in `models/scenes/`.
 
 ---
 
@@ -58,7 +62,8 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
   - Rigged Game Engine `.fbx` (75 non-Mixamo deform bones, modular meshes, mounted weapons + 9 baked NLA clips, relative textures): [`models/knight/final/medieval_knight.fbx`](models/knight/final/medieval_knight.fbx) (`12.31 MB`)
   - Real-Time Web `.glb` (rigged glTF 2.0 w/ live skins, PBD cloth morphs, 9 game animation clips & embedded 2K PBR): [`models/knight/final/medieval_knight.glb`](models/knight/final/medieval_knight.glb) (`24.79 MB`)
   - Draco Web `.glb` (full 2K compressed preview): [`models/knight/final/medieval_knight_draco.glb`](models/knight/final/medieval_knight_draco.glb) (`18.51 MB`)
-  - Web Game Runtime `.glb` (Draco + 1024 px WebP, `Prop_Sword` & `Prop_Shield` mounted in hands): [`simulation/assets/knight.glb`](simulation/assets/knight.glb) (`7.42 MB`) · [`simulation/assets/knight.json`](simulation/assets/knight.json)
+  - Web Game Runtime `.glb` (Draco + 1024 px WebP, `Prop_Sword` & `Prop_Shield` mounted in hands): [`simulation/assets/knight.glb`](simulation/assets/knight.glb) (`5.64 MB`) · [`simulation/assets/knight.json`](simulation/assets/knight.json)
+- **Knight v11 (used by the web simulation):** straighter legs (idle knee bend `5-7°`), smaller closed pauldrons, worn steel, pleated cape, `77,117` triangles in `22` primitives, and three bench clips (`BenchSit`, `BenchIdle`, `BenchStand`) on top of the 9 above. Source: [`models/knight/blend/knight_v11.blend`](models/knight/blend/knight_v11.blend) via [`12_v11_town.py`](models/knight/scripts/12_v11_town.py). The `final/` exports and renders shown here are still v10.
 - **Editable Blender Source:** [`models/knight/blend/knight_v10.blend`](models/knight/blend/knight_v10.blend) · **8-Phase Build Tracker:** [`models/knight/PROGRESS.md`](models/knight/PROGRESS.md)
 - **Specs:** `1.80 m` height · **32+ modular meshes** incl. `Prop_Sword` & `Prop_Shield` across 10 collections · **89 bones** (`75` deform incl. `forearm_twist_L/R` + `14` `CTRL_*` IK/FK controls) · **9 in-place game clips** (`Idle`, `Walk`, `Run`, `SitDown`, `SitIdle`, `StandUp`, `Attack`, `Block`, `Hands`)
 - **Highlights:** Anatomically sculpted human neck & jaw (baked 2K skin albedo/normal/ORM with pores & stubble) + low leather & linen arming collar separating helmet and cuirass, darker forged-steel two-tier engraved baroque cuirass with 3D directional chest blood, 5-finger articulated gauntlets solved around sword & shield grips (forearm twist + anatomical limits + DIP tendon coupling), battle-torn alpha-masked crimson cape & skirt (zero floating scraps), and zero foot-sliding IK human gait (`1.4 m/s` walk, `4.0 m/s` run) with staged sit-down/stand-up & weapon handoff timing.
@@ -99,7 +104,19 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 
 ### 06. Playable Interactive 3D Web Simulation (`simulation/`)
 
-A zero-build **Three.js** web experience where you walk the knight through a small canal town before the castle, sit on its benches and rest beneath the old tree.
+A zero-build **Three.js** web experience where you walk the knight through a small canal town before the castle, sit on its benches and rest beneath the old tree. These pictures are captured from the running game.
+
+| The town from above | Stone bridge over the canal |
+| :---: | :---: |
+| ![Town overview with 12 houses, canal and meadow](simulation/previews/town-overview.jpg) | ![Arched stone bridge over the canal](simulation/previews/town-canal.jpg) |
+
+| The smith at work | Night: lamps and lit windows |
+| :---: | :---: |
+| ![Smith hammering at the anvil beside the forge](simulation/previews/town-smithy.jpg) | ![Canal street at night](simulation/previews/town-night.jpg) |
+
+| Resting under the old tree |
+| :---: |
+| ![Knight seated against the tree with sword and shield beside him](simulation/previews/town-tree.jpg) |
 
 - **Launch:** Double-click [`simulation/start.bat`](simulation/start.bat), or run `python -m http.server 8000 --bind 127.0.0.1` from the project root and open `http://127.0.0.1:8000/simulation/`.
 - **Controls:** `WASD` / arrows (camera-relative walk), `Shift` (run), mouse drag / wheel (orbit & zoom, pulling in front of houses and the trunk), `E` (open doors, use the well, sit on a bench or under the tree, where sword & shield lean against the trunk), `F` / left-click (sword attack), hold `Q` / right-click (shield block), `H` (hand articulation), `R` (reset), plus full touch-stick & on-screen button support.
@@ -118,6 +135,7 @@ A zero-build **Three.js** web experience where you walk the knight through a sma
 .
 ├── README.md                                       # Overview, final output showcase & model tracker
 ├── CREDITS.md                                      # Original & CC BY 4.0 third-party asset credits
+├── docs/                                           # Town design, build plan & asset credits
 ├── references/                                     # Concept art & turnaround sheets
 │   ├── knight/                                     # Armor, weapon, pose & skeleton sheets
 │   ├── shield/                                     # Royal kite shield & medieval engraving references
@@ -138,12 +156,12 @@ A zero-build **Three.js** web experience where you walk the knight through a sma
 │   │   ├── scripts/                                # 01–06 reproducible Blender Python pipeline
 │   │   ├── textures/                               # Baked 2K PBR maps + Rajput/chevron masks
 │   │   └── previews/wip/                           # Gate review history (incl. v06)
-│   ├── knight/                                     # Model 03 — Rigged Royal Gothic Medieval Knight (v10)
+│   ├── knight/                                     # Model 03 — Rigged Royal Gothic Medieval Knight (v11)
 │   │   ├── PLAN.md
 │   │   ├── PROGRESS.md                             # 8-phase modular build timeline & verification log
 │   │   ├── final/                                  # medieval_knight.fbx / .glb / _draco.glb, sit_setup.json + 7 renders/
-│   │   ├── blend/                                  # knight_v10.blend, knight_v09.blend, knight_v08.blend + archive/
-│   │   ├── scripts/                                # 01–11 reproducible Blender Python pipeline + ornament_maps.py
+│   │   ├── blend/                                  # knight_v11.blend, knight_v10.blend, knight_v09.blend, knight_v08.blend + archive/
+│   │   ├── scripts/                                # 01–12 reproducible Blender Python pipeline + ornament_maps.py
 │   │   ├── textures/                               # 2K PBR armor/cloth sets + sculpted human skin & arming collar maps
 │   │   └── previews/wip/                           # Phase 1–9 review renders, fist/hands & L-shape sit checks
 │   ├── tree/                                       # Model 04 — Fractal Oak Tree & Web Game Tree Pipeline
@@ -151,6 +169,7 @@ A zero-build **Three.js** web experience where you walk the knight through a sma
 │   │   ├── blend/                                  # tree_v01.blend
 │   │   ├── scripts/                                # 01_fractal_tree.py & 02_web_game_tree.py
 │   │   └── textures/                               # Seamless 2K bark PBR maps + oak leaf cluster alpha sheet
+│   ├── town/                                       # Canal town sources: houses, nature & props, people
 │   └── scenes/                                     # Composed Golden-Hour Scenes
 │       ├── sit_under_tree.blend                    # Knight resting under the oak in eroded wildflower meadow
 │       ├── scripts/                                # sit_under_tree.py procedural scene assembler
@@ -162,8 +181,12 @@ A zero-build **Three.js** web experience where you walk the knight through a sma
     ├── start.bat                                   # One-click local HTTP server launcher
     ├── README.md                                   # Controls & layout guide
     ├── CONTRACT.md                                 # Runtime & animation clip specification
+    ├── module-test.html                            # Loads single town modules
+    ├── test_*.mjs                                  # Layout, collision & kickable-stone checks (node)
     ├── js/                                         # main.js, character.js, world.js, foliage.js, tree.js, hud.js
-    └── assets/                                     # knight.glb, knight.json, tree.glb, backdrop_wall.jpg
+    │   └── town/                                   # layout, sky, ground, canal, houses, nature, props, people, sound ...
+    ├── previews/                                   # Town screenshots used in this README
+    └── assets/                                     # knight.glb, knight.json, tree.glb, town/
 ```
 
 ---
@@ -174,10 +197,10 @@ A zero-build **Three.js** web experience where you walk the knight through a sma
 |---|---|---|---|---|---|
 | 01 | **Ancient Bloodied Longsword** | `models/sword/` | Complete (`v07`) | `11,286 tris` · 3D dried blood + fuller wear | [`models/sword/final/`](models/sword/final/) |
 | 02 | **Rajput-Infused Royal Kite Shield** | `models/shield/` | Complete (`v06`) | Oak plank back + curved straps + 3D blood | [`models/shield/final/`](models/shield/final/) |
-| 03 | **Rigged Royal Gothic Medieval Knight** | `models/knight/` | Complete (`v10`) | 89 bones · Human neck · Mounted weapons · 9 IK clips | [`models/knight/final/`](models/knight/final/) |
+| 03 | **Rigged Royal Gothic Medieval Knight** | `models/knight/` | Complete (`v11` in web, `v10` exports) | 89 bones · Human neck · Mounted weapons · 12 web clips | [`models/knight/final/`](models/knight/final/) |
 | 04 | **Fractal Oak Tree & Web Tree** | `models/tree/` | Complete (`v01`/`02`) | Procedural oak (`oak_tree*.glb`) + `0.68 MB` web game tree | [`models/tree/final/`](models/tree/final/) |
 | 05 | **Golden-Hour Resting Scene** | `models/scenes/` | Complete | Eroded terrain · GeoNodes meadow · Volumetrics · HDRI | [`models/scenes/renders/`](models/scenes/renders/) |
-| 06 | **Interactive Web Simulation** | `simulation/` | Complete | Three.js · Push-field flowers · 9 clips · Weapon handoff | [`simulation/index.html`](simulation/index.html) |
+| 06 | **Interactive Web Simulation** | `simulation/` | Complete | Three.js · Canal town · 12 houses · 12 townspeople · Day/night | [`simulation/index.html`](simulation/index.html) |
 
 ---
 

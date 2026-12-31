@@ -51,6 +51,7 @@ to the rim to run, and drag anywhere else to look around.
 A town module that fails to load or throws is switched off with a console warning; the rest keeps running.
 Try modules on their own with `module-test.html?m=ground,canal&hour=20&x=0&z=-26&d=30`.
 
-Checks, from the project root: `node simulation/test_layout.mjs` and `node simulation/test_collision.mjs`.
+Checks, from the project root: `node simulation/test_layout.mjs`, `node simulation/test_collision.mjs` and
+`node simulation/test_stones.mjs`.
 In the browser console, `__game` exposes position, clip, state, frame rate and `step(seconds)`.
 `CONTRACT.md` records the earlier meadow-only interfaces.
