@@ -4,10 +4,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { createKnight, dampAngle } from './character.js';
 import { createWorld } from './world.js';
-import { showError, progress, loaded, setPrompt, bindControls } from './hud.js';
+import { cameraDistance, CAMERA_BOXES } from './town/collision.js';
+import { BENCHES, heightAt } from './town/layout.js';
+import { showError, progress, loaded, setPrompt, bindControls, showTime, showMute } from './hud.js';
 
-const CAM_WALL_MARGIN = 4;     // how far past the walkable bounds the camera may go (still well inside the walls)
-const CAM_MIN_HEIGHT = 0.95;   // above the grass tips and the terrain that rises toward the walls
+const CAM = { yaw: 0, pitch: 0.16, dist: 3.4 };
+const CAM_MIN_HEIGHT = 0.9;    // above the grass tips and the bridge deck
+const LOOK_HEIGHT = 1.45;
+const TIGHT = 1.4;             // less room than this behind him and the view swings round to an open side
+const SWINGS = [0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
 
 async function start() {
   const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' }); // world's composer does the MSAA
@@ -19,7 +24,7 @@ async function start() {
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 500);
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1500);
 
   THREE.DefaultLoadingManager.onProgress = (url, done, total) => progress(done / Math.max(total, 4));
   const loader = new GLTFLoader();
@@ -32,31 +37,40 @@ async function start() {
   world.resize(innerWidth, innerHeight);
 
   // ---------- camera ----------
-  const cam = { yaw: 0, pitch: 0.2, dist: 4.2, smoothDist: 4.2, frameSeat: false, target: new THREE.Vector3() };
-  const goal = new THREE.Vector3();
+  const cam = { ...CAM, smoothDist: CAM.dist, clear: CAM.dist, seatYaw: null, swing: 0, target: new THREE.Vector3() };
+  const goal = new THREE.Vector3(), dir = new THREE.Vector3();
   const resetCamera = () => {
-    Object.assign(cam, { yaw: 0, pitch: 0.2, dist: 4.2, smoothDist: 4.2, frameSeat: false });
-    cam.target.set(knight.position.x, 1.35, knight.position.z);
+    Object.assign(cam, CAM, { smoothDist: CAM.dist, clear: CAM.dist, seatYaw: null, swing: 0 });
+    cam.target.set(knight.position.x, LOOK_HEIGHT, knight.position.z);
   };
   resetCamera();
 
+  // the camera goes in front of tree trunks as it does of houses
+  const cameraBoxes = CAMERA_BOXES.concat(world.colliders().filter((c) => c.tall)
+    .map((c) => ({ minX: c.x - c.r, maxX: c.x + c.r, minZ: c.z - c.r, maxZ: c.z + c.r, height: 5, margin: 0.2 })));
+
   function updateCamera(dt) {
-    if (cam.frameSeat) cam.yaw = dampAngle(cam.yaw, world.tree.sitYaw + 0.55, 2.5, dt); // show him seated, not the trunk
-    goal.set(knight.position.x, knight.seated && knight.state !== 'standUp' ? 0.8 : 1.35, knight.position.z);
+    if (cam.seatYaw !== null) cam.yaw = dampAngle(cam.yaw, cam.seatYaw, 2.5, dt); // show him seated, not what is behind him
+    const low = knight.seated && knight.state !== 'standUp';
+    goal.set(knight.position.x, knight.position.y + (low ? 0.85 : LOOK_HEIGHT), knight.position.z);
     cam.target.lerp(goal, 1 - Math.exp(-9 * dt));
-    const want = cam.frameSeat ? Math.min(cam.dist, 3.2) : cam.dist; // closer while he rests
+    const want = cam.seatYaw !== null ? Math.min(cam.dist, 3.2) : cam.dist;
     cam.smoothDist += (want - cam.smoothDist) * (1 - Math.exp(-10 * dt));
 
-    const dx = Math.sin(cam.yaw) * Math.cos(cam.pitch);
-    const dy = Math.sin(cam.pitch);
-    const dz = Math.cos(cam.yaw) * Math.cos(cam.pitch);
-    // pull in rather than pass through a wall
-    const b = world.bounds;
-    let d = cam.smoothDist;
-    if (dx) d = Math.min(d, ((dx > 0 ? b.maxX + CAM_WALL_MARGIN : b.minX - CAM_WALL_MARGIN) - cam.target.x) / dx);
-    if (dz) d = Math.min(d, ((dz > 0 ? b.maxZ + CAM_WALL_MARGIN : b.minZ - CAM_WALL_MARGIN) - cam.target.z) / dz);
-    d = Math.max(d, 0.7);
-    camera.position.set(cam.target.x + dx * d, Math.max(CAM_MIN_HEIGHT, cam.target.y + dy * d), cam.target.z + dz * d);
+    const aim = (yaw) => dir.set(Math.sin(yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(yaw) * Math.cos(cam.pitch));
+    const room = (yaw) => cameraDistance(cam.target, aim(yaw), cam.smoothDist, cameraBoxes);
+    // his back to a wall: look along it instead (cam.yaw, and so the move keys, stay as they were)
+    const swing = room(cam.yaw) < TIGHT ? SWINGS.find((o) => room(cam.yaw + o) >= TIGHT) ?? 0 : 0;
+    cam.swing += (swing - cam.swing) * (1 - Math.exp(-6 * dt));
+    aim(cam.yaw + cam.swing);
+    // pull in at once rather than pass through a house, ease back out
+    const hit = cameraDistance(cam.target, dir, cam.smoothDist, cameraBoxes);
+    cam.clear = hit < cam.clear ? hit : cam.clear + (hit - cam.clear) * (1 - Math.exp(-4 * dt));
+    const d = Math.max(cam.clear, 0.05);
+    camera.position.copy(cam.target).addScaledVector(dir, d);
+    // and where no side is open, look down over his shoulder
+    camera.position.y += Math.max(0, 1.2 - d) * 0.7;   // low enough to stay under the eaves
+    camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + CAM_MIN_HEIGHT);
 
     // and keep it out of the trunk
     const t = world.tree.position;
@@ -71,6 +85,32 @@ async function start() {
     camera.lookAt(cam.target);
   }
 
+  // ---------- using things ----------
+  // everything E can do from here; the nearest wins
+  function usable() {
+    if (knight.state === 'sit') return { label: 'Stand up', onUse: () => knight.stand() };
+    if (knight.state !== 'loco' && knight.state !== 'hands') return null;
+    const sit = (seat, yaw) => () => { if (knight.sit(seat)) cam.seatYaw = yaw; };
+    const tree = world.tree.position;
+    const list = [...world.interactables, {
+      x: tree.x, z: tree.z, radius: knight.treeReach(world), label: 'Sit under the tree',
+      onUse: sit(knight.treeSeat(world), world.tree.sitYaw + 0.55),
+    }];
+    if (knight.hasBench) {
+      const people = world.dynamicColliders();
+      for (const bench of BENCHES) {
+        if (people.some((p) => Math.hypot(p.x - bench.x, p.z - bench.z) < 0.9)) continue;   // taken
+        list.push({ x: bench.x, z: bench.z, radius: 1.9, label: 'Sit on the bench', onUse: sit(knight.benchSeat(bench), bench.yaw + 0.6) });
+      }
+    }
+    let best = null, bestD = Infinity;
+    for (const it of list) {
+      const d = Math.hypot(it.x - knight.position.x, it.z - knight.position.z);
+      if (d <= it.radius && d < bestD) { best = it; bestD = d; }
+    }
+    return best;
+  }
+
   // ---------- input ----------
   const keys = new Set();
   const held = { block: new Set(), run: new Set() };
@@ -81,15 +121,26 @@ async function start() {
       resetCamera();
       return;
     }
-    const before = knight.state;
-    knight.act(name, world);
-    if (name === 'sit' && knight.state === 'toSit' && before !== 'toSit') cam.frameSeat = true;
+    if (name === 'use') {
+      try {
+        usable()?.onUse();
+      } catch (err) {
+        console.warn('interaction failed:', err);
+      }
+      return;
+    }
+    knight.act(name);
   }
   const hold = (name, source, down) => held[name][down ? 'add' : 'delete'](source);
 
-  const stick = bindControls({ onAction: action, onHold: (name, down) => hold(name, 'button', down) });
+  const stick = bindControls({
+    onAction: action,
+    onHold: (name, down) => hold(name, 'button', down),
+    onHour: (h) => world.setHour(h),
+    onMute: () => showMute(world.sound?.toggle()),
+  });
 
-  const KEY_ACTIONS = { KeyE: 'sit', KeyF: 'attack', KeyH: 'hands', KeyR: 'reset' };
+  const KEY_ACTIONS = { KeyE: 'use', KeyF: 'attack', KeyH: 'hands', KeyR: 'reset' };
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -125,9 +176,9 @@ async function start() {
     p.y = e.clientY;
     p.travel += Math.abs(dx) + Math.abs(dy);
     if (p.travel < 6) return;
-    cam.frameSeat = false;
+    cam.seatYaw = null;
     cam.yaw -= dx * 0.005;
-    cam.pitch = THREE.MathUtils.clamp(cam.pitch + dy * 0.004, -0.05, 1.15);
+    cam.pitch = THREE.MathUtils.clamp(cam.pitch + dy * 0.004, -0.1, 1.15);
   });
   const release = (e) => {
     const p = pointers.get(e.pointerId);
@@ -142,7 +193,7 @@ async function start() {
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    cam.dist = THREE.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * 0.001), 1.8, 7);
+    cam.dist = THREE.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * 0.001), 1.6, 8);
   }, { passive: false });
 
   addEventListener('resize', () => {
@@ -173,14 +224,14 @@ async function start() {
 
     knight.blocking = held.block.size > 0;
     knight.update(dt, move, run, world);
-    if (!knight.seated && knight.state !== 'toSit') cam.frameSeat = false;
+    if (!knight.seated && knight.state !== 'toSit') cam.seatYaw = null;
     updateCamera(dt);
-    world.update(dt, elapsed, knight.position, knight.speed);
+    world.update(dt, elapsed, knight.position, knight.speed, camera);
     world.render(camera);
 
-    if (knight.state === 'sit') setPrompt('Press E to stand');
-    else if (knight.state === 'loco' && knight.nearTree(world)) setPrompt('Press E to sit');
-    else setPrompt('');
+    const can = usable()?.label;
+    setPrompt(can ? `Press E to ${can[0].toLowerCase()}${can.slice(1)}` : '');
+    showTime(world.time.hour);
   }
 
   const clock = new THREE.Clock();

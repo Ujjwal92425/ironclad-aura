@@ -99,14 +99,15 @@ A collection of modular, game-ready 3D medieval assets built in **Blender 5.3+**
 
 ### 06. Playable Interactive 3D Web Simulation (`simulation/`)
 
-A zero-build, 60 fps **Three.js** web experience where you control the knight across a walled sunset flower meadow before the castle and rest beneath the old tree.
+A zero-build **Three.js** web experience where you walk the knight through a small canal town before the castle, sit on its benches and rest beneath the old tree.
 
 - **Launch:** Double-click [`simulation/start.bat`](simulation/start.bat), or run `python -m http.server 8000 --bind 127.0.0.1` from the project root and open `http://127.0.0.1:8000/simulation/`.
-- **Controls:** `WASD` / arrows (camera-relative walk), `Shift` (run), mouse drag / wheel (orbit & zoom with wall & trunk avoidance), `E` (sit under the tree / stand up — sword & shield automatically lean against the trunk and return on stand-up), `F` / left-click (sword attack), hold `Q` / right-click (shield block), `H` (hand articulation), `R` (reset), plus full touch-stick & on-screen button support.
+- **Controls:** `WASD` / arrows (camera-relative walk), `Shift` (run), mouse drag / wheel (orbit & zoom, pulling in front of houses and the trunk), `E` (open doors, use the well, sit on a bench or under the tree, where sword & shield lean against the trunk), `F` / left-click (sword attack), hold `Q` / right-click (shield block), `H` (hand articulation), `R` (reset), plus full touch-stick & on-screen button support.
 - **Tech Highlights:**
   - **Interactive Foliage Push Field (`simulation/js/foliage.js`):** Chunked `InstancedMesh` grass & 3 wildflower species (`cosmos`, `daisy`, `spike`) driven by gusting wind shaders + a `128×128` spring-loaded Float `DataTexture` push field that bends plants underfoot and leaves a recovering trail.
   - **Optimized Game Tree (`simulation/js/tree.js`, [`simulation/assets/tree.glb`](simulation/assets/tree.glb) `0.68 MB`):** Processed via [`models/tree/scripts/02_web_game_tree.py`](models/tree/scripts/02_web_game_tree.py) (1,501 leaf cards merged with dome normals, carved backrest seat, Draco + WebP), runtime leaf-sway vertex & shadow shader, and raycasted bark/root leaning weapon placement (CC BY 4.0 attribution in [`CREDITS.md`](CREDITS.md)).
-  - **Lighting & Post-Processing (`simulation/js/world.js`):** 360° sunset castle surround (`backdrop_wall.jpg`) with inverse-ACES shader, PMREM armor reflections + camera-following fill light, texel-snapped `2048` PCFSoft shadows, GPU pollen & falling petal/leaf particles, and HalfFloat MSAA `EffectComposer` + `UnrealBloomPass`.
+  - **Canal Town (`simulation/js/town/`):** streets, canal and stone bridge, 12 houses, lamps, trees, props and townspeople, with a 10-minute day/night cycle, own collision (no physics library), doors, benches and synthesised sound.
+  - **Lighting & Post-Processing (`simulation/js/town/sky.js`, `simulation/js/world.js`):** procedural sky with sun, moon, stars and clouds, sky-driven environment reflections, texel-snapped PCFSoft shadows, GPU pollen & falling petals, and HalfFloat MSAA `EffectComposer` + `UnrealBloomPass`.
 - **Docs & Test Harness:** [`simulation/README.md`](simulation/README.md) · [`simulation/CONTRACT.md`](simulation/CONTRACT.md) · [`simulation/world-test.html`](simulation/world-test.html)
 
 ---
