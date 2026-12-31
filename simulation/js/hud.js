@@ -12,7 +12,7 @@ export function progress(fraction) {
   const bar = $('bar');
   const pct = Math.max(parseFloat(bar.style.width) || 0, Math.round(fraction * 100)); // never runs backwards
   bar.style.width = `${pct}%`;
-  $('loading-text').textContent = `Preparing the field… ${pct}%`;
+  $('loading-text').textContent = `Preparing the town… ${pct}%`;
 }
 
 export function loaded() {
@@ -28,12 +28,30 @@ export function setPrompt(text) {
   $('prompt').hidden = !text;
 }
 
+let shownHour = -1;
+export function showTime(hour) {
+  const minutes = Math.floor(hour * 4) * 15;           // quarter hours are plenty
+  if (minutes === shownHour) return;
+  shownHour = minutes;
+  $('hour').textContent = `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  if (document.activeElement !== $('time')) $('time').value = minutes / 60;
+}
+
+export function showMute(muted) {
+  if (muted === undefined) return;                     // no sound module
+  $('mute').textContent = muted ? 'Sound off' : 'Sound on';
+  $('mute').setAttribute('aria-pressed', String(muted));
+}
+
 // Buttons call onAction(name) / onHold(name, down). Returns the touch stick's live vector.
-export function bindControls({ onAction, onHold }) {
+export function bindControls({ onAction, onHold, onHour, onMute }) {
+  $('time').addEventListener('input', (e) => { onHour(+e.target.value); showTime(+e.target.value); });
+  $('time').addEventListener('change', (e) => e.target.blur());
+  $('mute').addEventListener('click', (e) => { onMute(); e.currentTarget.blur(); });
   for (const b of document.querySelectorAll('[data-action]')) {
     b.addEventListener('click', () => { onAction(b.dataset.action); b.blur(); });
   }
-  $('prompt').addEventListener('click', () => onAction('sit'));
+  $('prompt').addEventListener('click', () => onAction('use'));
   for (const b of document.querySelectorAll('[data-hold]')) {
     const set = (down) => () => { onHold(b.dataset.hold, down); b.classList.toggle('on', down); };
     b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); set(true)(); });

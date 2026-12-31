@@ -30,8 +30,8 @@ function addSway(material, time) {
   material.customProgramCacheKey = () => 'sway-' + material.type;
 }
 
-// Rest a weapon against the bark. `bottom` and `top` are the local y of the ends that touch root and trunk;
-// of the candidate sideways offsets the one where it can stand most upright wins.
+// Rest a weapon against the bark. `bottom` and `top` are the local y of the ends that touch ground and trunk;
+// of the candidate sideways offsets the one where it stands on the lowest ground, most upright, wins.
 function lean(object, surface, floor, { sides, halfWidth, bottom, top, gap, tipDown }) {
   const length = Math.abs(top - bottom);
   const across = (fn, side, v) => Math.max(...[-halfWidth, 0, halfWidth].map((o) => fn(side + o, v)));
@@ -47,9 +47,9 @@ function lean(object, surface, floor, { sides, halfWidth, bottom, top, gap, tipD
         need = Math.max(need, (across(surface, side, y) + gap - fTop * t) / (1 - t));
       }
       run = Math.min(need - fTop, length * 0.5);
-      base = across(floor, side, fTop + run);
+      base = floor(side, fTop + run);                             // both weapons end in a point
     }
-    if (!best || run + base * 0.3 < best.run + best.base * 0.3) best = { side, run, base, fTop };
+    if (!best || run + base * 3 < best.run + best.base * 3) best = { side, run, base, fTop };
   }
   const { side, run, base, fTop } = best;
   const at = (f, y) => POSITION.clone().addScaledVector(RIGHT, side).addScaledVector(FACING, f).setY(y);
@@ -121,7 +121,7 @@ export async function createTree(loader) {
   rest.visible = false;
   for (const g of [sword.scene, shield.scene]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   lean(sword.scene, surface, floor, { sides: [0.58, 0.66, 0.74, 0.82], halfWidth: 0.09, bottom: 0.927, top: -0.1, gap: 0.03, tipDown: true });
-  lean(shield.scene, surface, floor, { sides: [-0.68, -0.76, -0.84, -0.92, -1.0], halfWidth: 0.24, bottom: -0.465, top: 0.44, gap: 0.015, tipDown: false });
+  lean(shield.scene, surface, floor, { sides: [-0.6, -0.68, -0.76, -0.84, -0.92, -1.0, -1.08, -1.16], halfWidth: 0.24, bottom: -0.465, top: 0.44, gap: 0.015, tipDown: false });
   rest.add(sword.scene, shield.scene);
   group.add(rest);
 

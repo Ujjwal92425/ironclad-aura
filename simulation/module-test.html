@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Try town modules on their own: module-test.html?m=ground,houses&hour=20&x=0&z=-26&d=30 -->
+<html lang="en"><head><meta charset="utf-8"><title>town module test</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as layout from './js/town/layout.js';
+
+const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? +q.get(k) : d);
+const names = (q.get('m') || '').split(',').filter(Boolean);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ab4cc);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(num('x', 0), 1, num('z', -26));
+const d = num('d', 30);
+camera.position.set(controls.target.x + d * 0.4, d * 0.5, controls.target.z + d * 0.8);
+
+if (!names.includes('sky')) {
+  const sun = new THREE.DirectionalLight(0xfff0dd, 2.5);
+  sun.position.set(20, 30, 10);
+  scene.add(sun, new THREE.HemisphereLight(0xbcd0ff, 0x6a5a40, 1.2));
+}
+const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/'));
+const mods = [];
+for (const n of names) {
+  const m = await import(`./js/town/${n}.js`);
+  mods.push(await m.create({ THREE, scene, renderer, loader, layout }));
+}
+const hour = num('hour', 14);
+const ctx = { elapsed: 0, dt: 0, camera, playerPosition: controls.target, playerSpeed: 0,
+  time: { hour, night: hour < 5 || hour > 20 ? 1 : 0, sunDir: new THREE.Vector3(0.5, 0.7, 0.3).normalize() } };
+mods.forEach((m) => m.setHour?.(hour));
+const clock = new THREE.Clock();
+function frame(dt) {
+  ctx.dt = dt; ctx.elapsed += dt;
+  for (const m of mods) { m.update?.(dt, ctx); if (m.time) ctx.time = m.time; }
+  controls.update();
+  renderer.info.reset();
+  renderer.render(scene, camera);
+}
+renderer.info.autoReset = false;
+renderer.setAnimationLoop(() => frame(Math.min(clock.getDelta(), 0.05)));
+window.__test = { scene, camera, controls, renderer, mods, ctx, step(s) { for (let t = 0; t < s; t += 1 / 60) frame(1 / 60); } };
+</script></body></html>

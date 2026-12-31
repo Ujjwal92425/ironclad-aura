@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>The Knight — Evening Before the Castle</title>
+<title>The Knight — A Town Before the Castle</title>
 <link rel="icon" href="data:,">
 <style>
   :root { --ink: #f6ead2; --gold: #d9a957; --panel: rgba(24, 16, 12, .62); }
@@ -19,6 +19,9 @@
   button:hover, button:focus-visible, button.on { border-color: var(--gold); background: rgba(120, 80, 34, .75); }
   #corner { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   #help { padding: 10px 14px; }
+  #clock { display: flex; align-items: center; gap: 10px; padding: 7px 12px; }
+  #clock input { width: min(150px, 30vw); accent-color: var(--gold); cursor: pointer; }
+  #hour { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
   #help dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 14px; }
   #help dt { color: var(--gold); }
   #help dd { margin: 0; }
@@ -58,13 +61,18 @@
 </head>
 <body>
   <div id="corner">
+    <div id="clock" class="panel">
+      <input id="time" type="range" min="0" max="24" step="0.25" value="17" aria-label="Time of day">
+      <output id="hour" for="time">17:00</output>
+    </div>
+    <button id="mute" type="button" aria-pressed="false">Sound on</button>
     <button id="help-toggle" type="button">Controls</button>
     <div id="help" class="panel">
       <dl>
         <dt>W A S D / arrows</dt><dd>Walk</dd>
         <dt>Shift</dt><dd>Run</dd>
         <dt>Drag / wheel</dt><dd>Look around / zoom</dd>
-        <dt>E</dt><dd>Sit under the tree, stand</dd>
+        <dt>E</dt><dd>Use: sit, stand, open doors</dd>
         <dt>F / left click</dt><dd>Sword attack</dd>
         <dt>Q / right click</dt><dd>Hold the shield up</dd>
         <dt>H</dt><dd>Move the hands</dd>
@@ -77,15 +85,16 @@
   <button id="prompt" type="button" hidden></button>
   <nav id="actions" aria-label="Actions">
     <button type="button" data-hold="run">Run<kbd>Shift</kbd></button>
-    <button type="button" data-action="sit">Sit / Stand<kbd>E</kbd></button>
+    <button type="button" data-action="use">Use / Sit<kbd>E</kbd></button>
     <button type="button" data-action="attack">Attack<kbd>F</kbd></button>
     <button type="button" data-hold="block">Block<kbd>Q</kbd></button>
     <button type="button" data-action="hands">Hands<kbd>H</kbd></button>
     <button type="button" data-action="reset">Reset<kbd>R</kbd></button>
   </nav>
-  <footer>THE KNIGHT · AN EVENING BEFORE THE CASTLE
+  <footer>THE KNIGHT · A TOWN BEFORE THE CASTLE
     <div id="credit">Tree: <a href="https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c"
-      target="_blank" rel="noopener">'Low poly big old tree' by iGauravRajput</a>, CC BY 4.0</div></footer>
+      target="_blank" rel="noopener">'Low poly big old tree' by iGauravRajput</a>, CC BY 4.0 ·
+      <a href="../CREDITS.md" target="_blank" rel="noopener">all credits</a></div></footer>
 
   <div id="loading" class="overlay">
     <h1>THE KNIGHT</h1>

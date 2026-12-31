@@ -2,6 +2,7 @@
 // Foliage receives shadows but deliberately casts none (ponytail: add a depth material that reuses
 // BEND_GLSL if plant-on-plant shadows are ever wanted).
 import * as THREE from 'three';
+import { MEADOW } from './town/layout.js';
 
 const FIELD_N = 128;       // push field cells per side
 const FIELD_SIZE = 34;     // metres covered, centred on the origin (walkable area is inside it)
@@ -325,30 +326,27 @@ export function createFoliage({ scene, terrainHeight, clearing, sunDir, sunColor
     out.copy(tints[0]).lerp(tints[1], smooth(a, 0.42, 0.68)).lerp(tints[2], smooth(b, 0.56, 0.78));
     return out.multiplyScalar(0.85 + r() * 0.3);
   };
-  // 1 behind and beside the player, 0 in front, where tall grass would hide the painted valley
-  const sides = (x, z) => smooth(Math.abs(Math.atan2(x, -z) + 0.25), 0.8, 1.7);
-  // ankle-to-shin where he walks so his legs stay visible; tall only in a ring beyond the bounds
-  const ring = (x, z) => smooth(Math.max(Math.abs(x), Math.abs(z)), 13.3, 17);
+  // the meadow only: the town's streets and yards start at its edges
+  const inMeadow = (x, z) => x > MEADOW.minX && x < MEADOW.maxX && z > MEADOW.minZ && z < MEADOW.maxZ;
+  const reach = Math.hypot(Math.max(-MEADOW.minX, MEADOW.maxX), Math.max(-MEADOW.minZ, MEADOW.maxZ));
+  // ankle-to-shin where he walks so his legs stay visible; a taller fringe on the west, east and south edges
+  const ring = (x, z) => 1 - smooth(Math.min(x - MEADOW.minX, MEADOW.maxX - x, MEADOW.maxZ - z), 0.5, 3.5);
   const grassPlacer = ([lowMin, lowMax], [tallMin, tallMax], widen) => (x, z, p, s, col) => {
     const t = ring(x, z), mix = vnoise(x * 0.6 + 3, z * 0.6) * 0.75 + r() * 0.25, L = THREE.MathUtils.lerp;
-    const far = smooth(Math.hypot(x, z), 16, 24) * L(-0.4, 0.6, sides(x, z));   // shorter under the castle view
-    const h = L(L(lowMin, lowMax, mix), L(tallMin, tallMax, mix) * (1 + far), t);
+    const h = L(L(lowMin, lowMax, mix), L(tallMin, tallMax, mix), t);
     p.set(x, terrainHeight(x, z) - 0.02, z);
     s.set(L(widen[0], widen[1], t), h * clearing(x, z), L(widen[0], widen[1], t));
     tintAt(x, z, col);
     return r() * 6.283;
   };
 
-  addChunked(scene, grassTuft(1, 9, 0.2, 0), grassMat,
-    scatter(r, 0, 19, 0.25, (x, z) => clearing(x, z) > 0), 13, grassPlacer([0.12, 0.24], [0.34, 0.7], [1, 1.3]));
-  addChunked(scene, grassTuft(2, 9, 0.3, 0, 2), grassMat,
-    scatter(r, 19, 33.7, 0.5, () => true), 17, grassPlacer([0.12, 0.24], [0.34, 0.7], [1.55, 1.55]));
+  // two-segment blades and these spacings keep the meadow near half a million triangles; the town needs the rest
+  addChunked(scene, grassTuft(1, 9, 0.22, 0, 2), grassMat,
+    scatter(r, 0, reach, 0.28, (x, z) => inMeadow(x, z) && clearing(x, z) > 0), 13, grassPlacer([0.12, 0.24], [0.34, 0.7], [1, 1.3]));
   // seed-headed stalks in drifts
-  addChunked(scene, grassTuft(3, 3, 0.16, 4), grassMat,
-    scatter(r, 0, 19, 0.75, (x, z) => clearing(x, z) === 1 && vnoise(x * 0.35 + 11, z * 0.35) > 0.48), 19,
+  addChunked(scene, grassTuft(3, 3, 0.16, 4, 2), grassMat,
+    scatter(r, 0, reach, 0.75, (x, z) => inMeadow(x, z) && clearing(x, z) === 1 && vnoise(x * 0.35 + 11, z * 0.35) > 0.48), 19,
     grassPlacer([0.14, 0.2], [0.4, 0.65], [1, 1.2]));
-  addChunked(scene, grassTuft(4, 4, 0.3, 5, 2), grassMat,
-    scatter(r, 19, 33.7, 0.95, (x, z) => sides(x, z) > r()), 34, grassPlacer([0.14, 0.2], [0.45, 0.85], [1.5, 1.5]));
 
   const palette = {
     cosmos: [0xe8336a, 0xd62a2a, 0xf2792a, 0xf789ae, 0xc02f86],
@@ -356,17 +354,16 @@ export function createFoliage({ scene, terrainHeight, clearing, sunDir, sunColor
     spike: [0x4f68d6, 0x7a50c4, 0x5b8ae0],
   };
   const species = [
-    { kind: 'cosmos', seed: 11, spacing: 0.62, thresh: 0.45, ofs: 0 },
-    { kind: 'daisy', seed: 12, spacing: 0.72, thresh: 0.52, ofs: 19 },
-    { kind: 'spike', seed: 13, spacing: 0.85, thresh: 0.58, ofs: 53 },
+    { kind: 'cosmos', seed: 11, spacing: 0.8, thresh: 0.45, ofs: 0 },
+    { kind: 'daisy', seed: 12, spacing: 0.92, thresh: 0.52, ofs: 19 },
+    { kind: 'spike', seed: 13, spacing: 1.1, thresh: 0.58, ofs: 53 },
   ];
   for (const sp of species) {
-    const items = scatter(r, 0.3, 32, sp.spacing, (x, z, d) => clearing(x, z) === 1 &&
-      vnoise(x * 0.3 + sp.ofs, z * 0.3 + sp.ofs) + r() * 0.3 > sp.thresh + 0.12 + smooth(d, 17, 30) * 0.18);
+    const items = scatter(r, 0.3, reach, sp.spacing, (x, z) => inMeadow(x, z) && clearing(x, z) === 1 &&
+      vnoise(x * 0.3 + sp.ofs, z * 0.3 + sp.ofs) + r() * 0.3 > sp.thresh + 0.12);
     const cols = palette[sp.kind];
     addChunked(scene, flowerClump(sp.seed, sp.kind), flowerMat, items, 22, (x, z, p, s, col) => {
-      const d = Math.hypot(x, z);
-      const k = (0.75 + r() * 0.5) * (1 + 0.45 * smooth(d, 16, 26));
+      const k = 0.75 + r() * 0.5;
       p.set(x, terrainHeight(x, z) - 0.02, z);
       const tall = THREE.MathUtils.lerp(0.62, 1, ring(x, z));   // heads keep their size, stems shorten
       s.set(k * 0.95, k * tall, k * 0.95);

@@ -39,3 +39,12 @@
 - **Scene Assembly, Terrain & Sky (`sit_under_tree.blend`):** 100% original procedural hydraulic-erosion terrain, Geometry Nodes chamomile & grass meadow, particle emitters, volumetric haze & 16-bit `DWAA` procedural golden-hour HDRI sky (`models/scenes/scripts/sit_under_tree.py`, `models/scenes/textures/golden_sky.exr`).
 - **Third-Party Downloads:** None.
 - **License:** Original project work — unrestricted for commercial/personal game, web, and film use.
+
+## Medieval canal town (`simulation/`, `models/town/`)
+Outside assets are CC0. Each file lists asset names, authors, sources and the changes made:
+
+- [Ground, canal and sky](docs/credits/env.md) — Poly Haven textures; the castle is cut from the project's own concept painting
+- [Houses](docs/credits/houses.md) — Poly Haven textures, one ambientCG leaf set
+- [Trees, rocks and props](docs/credits/nature.md) — Poly Haven models and textures
+- [Townspeople](docs/credits/people.md) — MakeHuman assets, Quaternius animation library, Poly Haven textures
+- [Knight v11](docs/credits/knight.md) and [player code](docs/credits/player.md) — no outside assets
